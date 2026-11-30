@@ -1,5 +1,5 @@
 #!/bin/sh
-# Asentaa Klondiken automaattisen lopetuksen nykyiselle käyttäjälle.
+# Installs Klondike auto-finish for the current user.
 set -e
 cd "$(dirname "$0")"
 MOD="$HOME/.local/share/aisleriot-autofinish"
@@ -9,4 +9,4 @@ install -m 755 sol "$HOME/.local/bin/sol"
 sed "s|^Exec=sol|Exec=$HOME/.local/bin/sol|" /usr/share/applications/sol.desktop \
   > "$HOME/.local/share/applications/sol.desktop"
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
-echo "Asennettu. Sulje Solitaire kokonaan ja käynnistä se uudelleen."
+echo "Installed. Quit Solitaire completely and start it again."
