@@ -1,0 +1,45 @@
+--- upstream/games/klondike.scm
++++ klondike.scm
+@@ -1,4 +1,5 @@
+ ; AisleRiot - klondike.scm
++; MUOKATTU: automaattinen lopetus, kun kaikki kortit on käännetty.
+ ; Copyright (C) 1998, 2003 Jonathan Blandford <jrb@mit.edu>
+ ;
+ ; This program is free software: you can redistribute it and/or modify
+@@ -284,8 +285,36 @@
+ ;
+ ; so we must NOT report game-over when they run out.
+ 
++;; --- Automaattinen lopetus (paikallinen lisäys) ---------------------------
++;; Kun pakka ja poistopino ovat tyhjiä ja kaikki pöydän kortit ovat
++;; kuvapuoli ylöspäin, peli on aina ratkaistavissa: siirretään kortit
++;; perustuspinoihin yksi kerrallaan animoidusti.
++
++(define (all-tableau-visible?)
++  (and-map (lambda (slot) (and-map is-visible? (get-cards slot))) tableau))
++
++(define (can-auto-finish?)
++  (and (empty-slot? stock)
++       (empty-slot? waste)
++       (all-tableau-visible?)
++       (not (game-won))))
++
++;; Yksi siirto per kutsu. C-puoli kutsuu game-over:ia jokaisen viivästetyn
++;; kutsun jälkeen, joten game-over ajastaa seuraavan askeleen.
++(define (auto-finish-step)
++  (or-map button-double-clicked tableau))
++
++(define (maybe-auto-finish)
++  (if (can-auto-finish?)
++      ;; delayed-call heittää virheen, jos toinen viivästetty kutsu on jo
++      ;; jonossa (esim. tuplaklikkauksen autoplay) -> ohitetaan hiljaa.
++      (catch 'aisleriot-invalid-call
++        (lambda () (delayed-call auto-finish-step))
++        (lambda args #f))))
++
+ (define (game-over)
+   (give-status-message)
++  (maybe-auto-finish)
+   (not (game-won)))
+ 
+ (define (get-options)
